@@ -1,0 +1,30 @@
+services:
+  db:
+    image: mariadb:10.11
+    container_name: nextcloud_db
+    restart: always
+    command: --transaction-isolation=READ-COMMITTED --binlog-format=ROW
+    volumes:
+      - /mnt/disco1/nextcloud/db:/var/lib/mysql
+    env_file:
+      - .env
+    environment:
+      - TZ=${TZ}
+
+  app:
+    image: nextcloud:latest
+    container_name: nextcloud_app
+    restart: always
+    ports:
+      - "8080:80"
+    volumes:
+      - /mnt/disco1/nextcloud/data:/var/www/html
+      # Media compartida (para subir desde Nextcloud y leer en Jellyfin)
+      - /mnt/disco1/jellyfin/media:/media
+    env_file:
+      - .env
+    environment:
+      - MYSQL_HOST=db
+      - TZ=${TZ}
+    depends_on:
+      - db
